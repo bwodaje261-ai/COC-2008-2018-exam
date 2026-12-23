@@ -1,6 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "pharmacy-ehple-exam",
+  "name": "coc-2008-2018-exam",
   "main": "index.js",
-  "compatibility_date": "2026-12-23"
+  "compatibility_date": "2026-12-17",
+  "observability": {
+    "enabled": true
+  }
 }
