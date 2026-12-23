@@ -251,4 +251,66 @@
           "❌ <b>D) Talc (Incorrect):</b> Acts mainly as a glidant to improve powder flow."
         ]
       },
-      {
+    ];
+
+    function loadQuestions() {
+      const selectedSession = document.getElementById("sessionSelect").value;
+      const selectedCourse = document.getElementById("courseSelect").value;
+      const quizArea = document.getElementById("quizArea");
+      quizArea.innerHTML = "";
+
+      let filtered = examBank.filter(item => item.session === selectedSession && item.course === selectedCourse);
+      if (filtered.length === 0) {
+        filtered = examBank.filter(item => item.course === selectedCourse);
+      }
+
+      if (filtered.length === 0) {
+        quizArea.innerHTML = `<div class="card"><p>ለዚህ ኮርስ ገና ጥያቄ አልተጨመረም። እባክዎ <b>Pharmacology</b>፣ <b>Clinical</b>፣ <b>DSM</b> ወይም <b>Pharmaceutics</b> ይምረጡ።</p></div>`;
+        return;
+      }
+
+      filtered.forEach((item, qIdx) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        let optionsHtml = "";
+        item.options.forEach((opt, optIdx) => {
+          optionsHtml += `<button class="option-btn" id="btn-${qIdx}-${optIdx}" onclick="checkAnswer(${qIdx}, ${optIdx}, ${item.correctIndex})">${opt}</button>`;
+        });
+        card.innerHTML = `
+          <span class="badge">${item.session.replace("_", " ")} | ${item.course}</span>
+          <p><b>Q${qIdx + 1}.</b> ${item.q}</p>
+          ${optionsHtml}
+          <div class="explanation" id="exp-${qIdx}">
+            <div class="status-msg" id="status-${qIdx}"></div>
+            ${item.allExplanations.join("<br><br>")}
+          </div>
+        `;
+        quizArea.appendChild(card);
+      });
+    }
+
+    function checkAnswer(qIdx, chosenIdx, correctIdx) {
+      const expDiv = document.getElementById(`exp-${qIdx}`);
+      const statusDiv = document.getElementById(`status-${qIdx}`);
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`btn-${qIdx}-${i}`);
+        if (btn) {
+          btn.disabled = true;
+          if (i === correctIdx) btn.classList.add("correct-opt");
+          if (i === chosenIdx && chosenIdx !== correctIdx) btn.classList.add("wrong-opt");
+        }
+      }
+      if (chosenIdx === correctIdx) {
+        statusDiv.innerHTML = "🎉 ትክክል ነዎት! (Correct Answer)";
+        statusDiv.style.color = "#15803d";
+      } else {
+        statusDiv.innerHTML = "⚠️ ተሳስተዋል! ትክክለኛው መልስ በአረንጓዴ ተመልክቷል (Incorrect)";
+        statusDiv.style.color = "#b91c1c";
+      }
+      expDiv.style.display = "block";
+    }
+  </script>
+</body>
+</html>
+
+      
