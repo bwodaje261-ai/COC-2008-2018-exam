@@ -175,3 +175,209 @@
         }
     ];
    
+    function buildFull100Slots(roundNum) {
+        var roundItems = questionBank.filter(function(item) { return item.round === roundNum; });
+        var fullList = roundItems.slice();
+        var existingTexts = new Set(fullList.map(function(i) { return i.q.trim().toLowerCase(); }));
+
+        var counter = fullList.length + 1;
+        while (fullList.length < 100) {
+            var placeholderText = "[Round " + roundNum + " - Question #" + counter + "] Ready for custom EHPLE Pharmacy question. Use the 'Add Questions' panel below to paste batch questions without duplicates.";
+            if (!existingTexts.has(placeholderText.toLowerCase())) {
+                fullList.push({
+                    round: roundNum,
+                    domain: "Pharmacy Exit Exam Slot",
+                    q: placeholderText,
+                    options: [
+                        "A. Option A (Click to test explanation view)",
+                        "B. Option B (Correct sample slot)",
+                        "C. Option C (Distractor analysis slot)",
+                        "D. Option D (Distractor analysis slot)"
+                    ],
+                    answer: 1,
+                    details: [
+                        "<b>A (ስህተት):</b> ይህ ቦታ የምርጫ A ተግባርና አገልግሎት እንዲሁም ለምን ስህተት እንደሆነ በሰፊው የሚብራራበት ክፍል ነው።",
+                        "<b>B (ትክክለኛ መልስ):</b> ይህ ቦታ ትክክለኛው መልስ ለምን እንደተመረጠና ክሊኒካዊ/ፋርማሲዩቲካል መነሻው የሚብራራበት ክፍል ነው።",
+                        "<b>C (ስህተት):</b> ይህ ቦታ የምርጫ C መድኃኒት/ጽንሰ-ሀሳብ ዋና አገልግሎትና ለዚህ ጥያቄ የማይሆንበት ምክንያት የሚቀርብበት ነው።",
+                        "<b>D (ስህተት):</b> ይህ ቦታ የምርጫ D ዋና ተግባርና ከጥያቄው ጋር የሚጋጭበት ምክንያት የሚብራራበት ነው።"
+                    ]
+                });
+            }
+            counter++;
+        }
+        return fullList;
+    }
+
+    var currentRound = 1;
+    var activeQuestions = buildFull100Slots(1);
+    var currentIndex = 0;
+    var score = 0;
+    var answeredMap = {};
+    var timeLeft = 150 * 60;
+
+    function initJumpDropdown() {
+        var select = document.getElementById("jumpSelect");
+        select.innerHTML = "";
+        for (var i = 0; i < 100; i++) {
+            var opt = document.createElement("option");
+            opt.value = i;
+            opt.textContent = "ጥያቄ " + (i + 1);
+            select.appendChild(opt);
+        }
+    }
+
+    function selectRound(roundNum) {
+        currentRound = roundNum;
+        currentIndex = 0;
+        score = 0;
+        answeredMap = {};
+        activeQuestions = buildFull100Slots(roundNum);
+
+        document.querySelectorAll(".round-btn").forEach(function(btn, idx) {
+            btn.classList.toggle("active", idx + 1 === roundNum);
+        });
+        document.getElementById("scoreDisplay").textContent = "Score: 0";
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        var item = activeQuestions[currentIndex];
+        document.getElementById("qCounter").textContent = "Question: " + (currentIndex + 1) + " / 100";
+        document.getElementById("domainTag").textContent = "ዙር " + currentRound + " • " + item.domain;
+        document.getElementById("questionText").textContent = (currentIndex + 1) + ". " + item.q;
+        document.getElementById("jumpSelect").value = currentIndex;
+
+        var optionsList = document.getElementById("optionsList");
+        optionsList.innerHTML = "";
+
+        var expBox = document.getElementById("explanationBox");
+        var expContent = document.getElementById("explanationContent");
+        expBox.style.display = "none";
+        expContent.innerHTML = "";
+
+        var previousChoice = answeredMap[currentIndex];
+
+        item.options.forEach(function(optText, idx) {
+            var btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.textContent = optText;
+
+            if (previousChoice !== undefined) {
+                btn.disabled = true;
+                if (idx === item.answer) btn.classList.add("selected-correct");
+                else if (idx === previousChoice) btn.classList.add("selected-wrong");
+            } else {
+                btn.onclick = function() { handleAnswer(idx); };
+            }
+            optionsList.appendChild(btn);
+        });
+
+        if (previousChoice !== undefined) {
+            showExplanation(item);
+        }
+
+        document.getElementById("prevBtn").disabled = currentIndex === 0;
+        document.getElementById("nextBtn").disabled = currentIndex === 99;
+    }
+
+    function handleAnswer(selectedIdx) {
+        var item = activeQuestions[currentIndex];
+        answeredMap[currentIndex] = selectedIdx;
+
+        if (selectedIdx === item.answer) {
+            score++;
+            document.getElementById("scoreDisplay").textContent = "Score: " + score;
+        }
+
+        var buttons = document.querySelectorAll(".option-btn");
+        buttons.forEach(function(btn, idx) {
+            btn.disabled = true;
+            if (idx === item.answer) btn.classList.add("selected-correct");
+            else if (idx === selectedIdx) btn.classList.add("selected-wrong");
+        });
+
+        showExplanation(item);
+    }
+
+    function showExplanation(item) {
+        var expBox = document.getElementById("explanationBox");
+        var expContent = document.getElementById("explanationContent");
+        expContent.innerHTML = item.details.map(function(text, idx) {
+            var badge = idx === item.answer 
+                ? '<span class="badge-correct">ትክክለኛ መልስ</span>' 
+                : '<span class="badge-wrong">ስህተት ምርጫ</span>';
+            return '<div class="opt-detail">' + badge + text + '</div>';
+        }).join("");
+        expBox.style.display = "block";
+    }
+
+    function nextQuestion() {
+        if (currentIndex < 99) {
+            currentIndex++;
+            renderQuestion();
+        }
+    }
+
+    function prevQuestion() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            renderQuestion();
+        }
+    }
+
+    function jumpToQuestion(val) {
+        currentIndex = parseInt(val, 10);
+        renderQuestion();
+    }
+
+    function importUniqueQuestions() {
+        var raw = document.getElementById("jsonInput").value.trim();
+        var msg = document.getElementById("importMsg");
+        try {
+            var parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed)) throw new Error("Array required");
+
+            var existingSet = new Set(questionBank.map(function(q) { return q.q.trim().toLowerCase(); }));
+            var addedCount = 0;
+
+            parsed.forEach(function(item) {
+                var cleanQ = (item.q || "").trim().toLowerCase();
+                if (cleanQ && !existingSet.has(cleanQ)) {
+                    existingSet.add(cleanQ);
+                    questionBank.push({
+                        round: item.round || currentRound,
+                        domain: item.domain || "Pharmacy EHPLE",
+                        q: item.q,
+                        options: item.options,
+                        answer: item.answer,
+                        details: item.details
+                    });
+                    addedCount++;
+                }
+            });
+
+            activeQuestions = buildFull100Slots(currentRound);
+            renderQuestion();
+            msg.style.color = "green";
+            msg.textContent = "✅ " + addedCount + " አዲስ ጥያቄዎች ተጨምረዋል!";
+        } catch (e) {
+            msg.style.color = "red";
+            msg.textContent = "❌ የ JSON አጻጻፉን ያስተካክሉ።";
+        }
+    }
+
+    setInterval(function() {
+        if (timeLeft > 0) {
+            timeLeft--;
+            var h = String(Math.floor(timeLeft / 3600)).padStart(2, '0');
+            var m = String(Math.floor((timeLeft % 3600) / 60)).padStart(2, '0');
+            var s = String(timeLeft % 60).padStart(2, '0');
+            document.getElementById("timerDisplay").textContent = "⏱ " + h + ":" + m + ":" + s;
+        }
+    }, 1000);
+
+    initJumpDropdown();
+    renderQuestion();
+</script>
+</body>
+</html>
