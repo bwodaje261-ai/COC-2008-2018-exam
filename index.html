@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacy EHPLE 2017-2018 Practice (6 Rounds)</title>
+    <style>
+        :root {
+            --primary: #0f766e;
+            --primary-dark: #115e59;
+            --bg: #f0fdfa;
+            --card: #ffffff;
+            --text: #1e293b;
+            --correct: #16a34a;
+            --wrong: #dc2626;
+            --border: #cbd5e1;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); margin: 0; padding: 12px; }
+        .container { max-width: 800px; margin: 0 auto; background: var(--card); border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); overflow: hidden; }
+        header { background: var(--primary); color: white; padding: 16px; text-align: center; }
+        header h1 { margin: 0; font-size: 1.3rem; }
+        header p { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.9; }
+        .round-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; background: #ccfbf1; justify-content: center; }
+        .round-btn { background: white; border: 1px solid var(--primary); color: var(--primary); padding: 6px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: bold; cursor: pointer; }
+        .round-btn.active { background: var(--primary); color: white; }
+        .status-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: #f8fafc; border-bottom: 1px solid var(--border); font-weight: bold; font-size: 0.9rem; }
+        .timer { color: #b91c1c; background: #fee2e2; padding: 4px 10px; border-radius: 20px; }
+        .quiz-body { padding: 18px; }
+        .domain-tag { display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 0.75rem; font-weight: bold; padding: 3px 8px; border-radius: 4px; margin-bottom: 8px; }
+        .question-text { font-size: 1.05rem; font-weight: 600; line-height: 1.5; margin-bottom: 16px; }
+        .options-list { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { text-align: left; padding: 12px 14px; border: 2px solid var(--border); border-radius: 8px; background: white; font-size: 0.95rem; cursor: pointer; transition: 0.2s; line-height: 1.4; }
+        .option-btn:hover:not(:disabled) { border-color: var(--primary); background: #f0fdfa; }
+        .option-btn.selected-correct { border-color: var(--correct); background: #dcfce7; color: #14532d; font-weight: bold; }
+        .option-btn.selected-wrong { border-color: var(--wrong); background: #fee2e2; color: #7f1d1d; }
+        .explanation-box { margin-top: 20px; padding: 16px; border-radius: 8px; background: #f8fafc; border-left: 5px solid var(--primary); display: none; }
+        .explanation-box h3 { margin: 0 0 10px; font-size: 1rem; color: var(--primary-dark); }
+        .opt-detail { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed #cbd5e1; font-size: 0.9rem; line-height: 1.5; }
+        .opt-detail:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .badge-correct { background: var(--correct); color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; margin-right: 5px; }
+        .badge-wrong { background: var(--wrong); color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; margin-right: 5px; }
+        .nav-controls { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: #f1f5f9; border-top: 1px solid var(--border); }
+        .nav-btn { background: var(--primary); color: white; border: none; padding: 10px 18px; border-radius: 6px; font-size: 0.95rem; font-weight: bold; cursor: pointer; }
+        .nav-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+        .jump-select { padding: 8px; border-radius: 6px; border: 1px solid var(--border); font-weight: bold; }
+        .loader-section { padding: 14px 18px; background: #fffbeb; border-top: 1px solid #fde68a; }
+        .loader-section summary { font-weight: bold; color: #92400e; cursor: pointer; font-size: 0.9rem; }
+        textarea { width: 100%; height: 100px; margin-top: 8px; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1; font-family: monospace; font-size: 0.8rem; }
+        .load-btn { margin-top: 6px; background: #d97706; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Pharmacy EHPLE Mock Exam (2017–2018 E.C.)</h1>
+        <p>6 Rounds | 100 Questions Capacity | Deep Option Functions & Explanations</p>
+    </header>
+
+    <div class="round-bar" id="roundBar">
+        <button class="round-btn active" onclick="selectRound(1)">2017 ዙር 1</button>
+        <button class="round-btn" onclick="selectRound(2)">2017 ዙር 2</button>
+        <button class="round-btn" onclick="selectRound(3)">2017 ዙር 3</button>
+        <button class="round-btn" onclick="selectRound(4)">2018 ዙር 4</button>
+        <button class="round-btn" onclick="selectRound(5)">2018 ዙር 5</button>
+        <button class="round-btn" onclick="selectRound(6)">2018 ዙር 6</button>
+    </div>
+
+    <div class="status-bar">
+        <span id="qCounter">Question: 1 / 100</span>
+        <span id="scoreDisplay">Score: 0</span>
+        <span class="timer" id="timerDisplay">⏱ 02:30:00</span>
+    </div>
+
+    <div class="quiz-body">
+        <div class="domain-tag" id="domainTag">Pharmaceutical Care & Pharmacology</div>
+        <div class="question-text" id="questionText">Loading question...</div>
+        <div class="options-list" id="optionsList"></div>
+
+        <div class="explanation-box" id="explanationBox">
+            <h3>ዝርዝር የምርጫዎች ተግባር እና ማብራሪያ (Detailed Option Analysis):</h3>
+            <div id="explanationContent"></div>
+        </div>
+    </div>
+
+    <div class="nav-controls">
+        <button class="nav-btn" id="prevBtn" onclick="prevQuestion()">⬅ Previous</button>
+        <select class="jump-select" id="jumpSelect" onchange="jumpToQuestion(this.value)"></select>
+        <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">Next ➡</button>
+    </div>
+
+    <details class="loader-section">
+        <summary>➕ ተጨማሪ ጥያቄዎችን (እስከ 100) ያለ ድግግሞሽ ለመጨመር እዚህ ይጫኑ</summary>
+        <p style="font-size:0.8rem; margin:6px 0;">አዲስ ጥያቄዎችን በ JSON ቅርጸት ከታች ያስገቡ (ተመሳሳይ ጥያቄ ካለ በራስ-ሰር ያስወግዳል)፦</p>
+        <textarea id="jsonInput" placeholder='[{"round":1,"domain":"Pharmacology","q":"Question text...","options":["A","B","C","D"],"answer":0,"details":["A explanation","B explanation","C explanation","D explanation"]}]'></textarea>
+        <button class="load-btn" onclick="importUniqueQuestions()">ጥያቄዎችን አስገባ (Check & Add)</button>
+        <span id="importMsg" style="font-size:0.8rem; font-weight:bold; margin-left:8px;"></span>
+    </details>
+</div>
+
+<script>
+    const questionBank = [
+        {
+            round: 1,
+            domain: "Pharmaceutical Care & Clinical Pharmacy",
+            q: "A 58-year-old male with chronic heart failure (HFrEF, LVEF 30%) and Stage 4 chronic kidney disease (eGFR 22 mL/min/1.73m²) presents with worsening peripheral edema. Which diuretic is most appropriate for effective fluid removal in this patient?",
+            options: [
+                "A. Hydrochlorothiazide 25 mg PO daily",
+                "B. Furosemide 40 mg PO twice daily",
+                "C. Spironolactone 25 mg PO daily",
+                "D. Acetazolamide 250 mg PO daily"
+            ],
+            answer: 1,
+            details: [
+                "<b>A (ስህተት - Thiazide Diuretic):</b> <b>ተግባሩና አገልግሎቱ፦</b> ሃይድሮክሎሮታያዛይድ (Hydrochlorothiazide) በኩላሊት Distal Convoluted Tubule (DCT) ላይ ሶዲየም እና ክሎራይድ እንዳይመለሱ በማድረግ ቀላል የደም ግፊትን (Hypertension) ለመቆጣጠር ያገለግላል። <b>ለምን ስህተት ሆነ?</b> የኩላሊት ስራ (eGFR) ከ 30 mL/min በታች ሲወርድ Thiazide diuretics ውጤታማነታቸውን ስለሚያጡ ለዚህ ታካሚ አይሰራም።",
+                "<b>B (ትክክለኛ መልስ - Loop Diuretic):</b> <b>ተግባሩና አገልግሎቱ፦</b> ፉሮሴማይድ (Furosemide) በ Loop of Henle ላይ የሚገኘውን Na+/K+/2Cl- cotransporter በመዝጋት ከፍተኛ መጠን ያለው ፈሳሽና ጨው በሽንት እንዲወገድ ያደርጋል። <b>ለምን ትክክል ሆነ?</b> የኩላሊት አቅም (eGFR < 30 mL/min) በእጅጉ በቀነሰበት ሁኔታ እንኳን ውጤታማ ሆኖ እብጠትን (Edema) ማስወገድ የሚችል ብቸኛው ጠንካራ የዳዩሬቲክ አይነት ነው።",
+                "<b>C (ስህተት - Potassium-Sparing Diuretic):</b> <b>ተግባሩና አገልግሎቱ፦</b> ስፓይሮኖላክቶን (Spironolactone) የአልዶስቴሮን ተቀባይን (Aldosterone receptor) በመዝጋት ፖታስየም ሳይባክን ፈሳሽ እንዲወጣና የልብ ድካም ሞትን ለመቀነስ ያገለግላል። <b>ለምን ስህተት ሆነ?</b> eGFR ከ 30 በታች በሆነ ታካሚ ላይ ለከፍተኛ የፖታስየም መጠን መጨመር (Life-threatening Hyperkalemia) ስለሚያጋልጥና ለፈጣን እብጠት ማስወገጃነት አቅሙ ደካማ ስለሆነ አይመረጥም።",
+                "<b>D (ስህተት - Carbonic Anhydrase Inhibitor):</b> <b>ተግባሩና አገልግሎቱ፦</b> አሴታዞላማይድ (Acetazolamide) በ Proximal Tubule ላይ ባይካርቦኔት እንዳይመለስ በማድረግ የዓይን ግፊትን (Glaucoma) ለመቀነስ እና ለተራራ ህመም (Altitude sickness) ያገለግላል። <b>ለምን ስህተት ሆነ?</b> የሽንት ማስወገድ አቅሙ በጣም ደካማ ስለሆነና Metabolic acidosis ስለሚያስከትል ለልብ ድካም እብጠት አይውልም።"
+            ]
+        },
+        {
+            round: 1,
+            domain: "Pharmacology & Toxicology",
+            q: "A patient treated for acute organophosphate pesticide poisoning receives Atropine. Which clinical sign best indicates that adequate atropinization has been achieved?",
+            options: [
+                "A. Constricted pupils (Miosis)",
+                "B. Drying of bronchial secretions and clear lung sounds",
+                "C. Bradycardia (Heart rate < 60 bpm)",
+                "D. Increased salivation and lacrimation"
+            ],
+            answer: 1,
+            details: [
+                "<b>A (ስህተት - Miosis):</b> <b>ተግባሩና አገልግሎቱ፦</b> የዓይን ብሌን መጥበብ (Miosis) በኦርጋኖፎስፌት መመረዝ (Cholinergic excess) ወቅት የሚከሰት የመመረዝ ምልክት ነው። <b>ለምን ስህተት ሆነ?</b> አትሮፒን በበቂ ሁኔታ ሲሰጥ ዓይን ይሰፋል (Mydriasis) እንጂ አይጠብም፤ ስለዚህ Miosis መኖሩ መድኃኒቱ ገና አለመስራቱን ያሳያል።",
+
